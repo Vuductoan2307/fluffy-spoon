@@ -9,14 +9,18 @@ const app = express();
 app.use(express.json()); // Để đọc được dữ liệu JSON gửi lên từ body
 
 // Kiểm tra kết nối CSDL khi khởi động app
-db.getConnection()
-    .then(connection => {
-        console.log('👉 Kết nối Cơ sở dữ liệu thành công!');
-        connection.release();
-    })
-    .catch(err => {
-        console.error('❌ Lỗi kết nối CSDL:', err.message);
-    });
+if (process.env.USE_MOCK !== 'true') {
+    db.getConnection()
+        .then(connection => {
+            console.log('👉 Kết nối Cơ sở dữ liệu thành công!');
+            connection.release();
+        })
+        .catch(err => {
+            console.error('❌ Lỗi kết nối CSDL:', err.message);
+        });
+} else {
+    console.log('ℹ️ Chế độ mock: bỏ qua kiểm tra kết nối CSDL');
+}
 
 // Sử dụng các tuyến đường (Routes) đã định nghĩa
 app.use('/api', studentRoutes);
